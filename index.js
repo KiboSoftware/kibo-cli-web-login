@@ -1,6 +1,9 @@
 const crypto = require('crypto');
 const http = require('http');
 
+// Login requires a nonce of at least 16 characters; use 128 random bits.
+const createNonce = () => crypto.randomBytes(16).toString('hex');
+
 class Authenticator {
     constructor() {
         const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
@@ -142,7 +145,7 @@ class Authenticator {
             });
 
             server.listen(port, () => {
-                const nonce = '123';
+                const nonce = createNonce();
                 const cliState = {
                     publicKey: this.publicKey.toString('base64'),
                     nonce,
@@ -168,5 +171,6 @@ class Authenticator {
 }
 
 module.exports = {
+    createNonce,
     authenticate: (login) => new Authenticator().authenticate(login)
 };
